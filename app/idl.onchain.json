@@ -1,0 +1,332 @@
+{
+  "accounts": [
+    {
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ],
+      "name": "Config"
+    },
+    {
+      "discriminator": [
+        8,
+        255,
+        36,
+        202,
+        210,
+        22,
+        57,
+        137
+      ],
+      "name": "Lock"
+    }
+  ],
+  "address": "34GDtMW6tYNLSMKWZNJdfF4tcQd6a1SASrDLR19j3LXv",
+  "errors": [
+    {
+      "code": 6000,
+      "msg": "Only admin can perform this action",
+      "name": "NotAdmin"
+    },
+    {
+      "code": 6001,
+      "msg": "This lock has already been claimed",
+      "name": "AlreadyClaimed"
+    },
+    {
+      "code": 6002,
+      "msg": "Wrong user for this lock",
+      "name": "WrongUser"
+    }
+  ],
+  "instructions": [
+    {
+      "accounts": [
+        {
+          "name": "config",
+          "signer": true,
+          "writable": true
+        },
+        {
+          "name": "mint_auth",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  110,
+                  116,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "writable": true
+        },
+        {
+          "address": "11111111111111111111111111111111",
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "bump_auth",
+          "type": "u8"
+        }
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "docs": [
+        "Create config for a specific mint and store the bump for the mint-auth PDA."
+      ],
+      "name": "initialize"
+    },
+    {
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "docs": [
+            "lock PDA must match (user, mint)"
+          ],
+          "name": "lock",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  111,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "account": "Config",
+                "kind": "account",
+                "path": "config.mint"
+              }
+            ]
+          },
+          "writable": true
+        },
+        {
+          "name": "mint_auth",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  110,
+                  116,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "docs": [
+            "user's associated token account for this mint"
+          ],
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "name": "token_program"
+        }
+      ],
+      "args": [],
+      "discriminator": [
+        108,
+        204,
+        1,
+        231,
+        222,
+        213,
+        242,
+        231
+      ],
+      "docs": [
+        "If a lock exists and is not claimed, mint that amount to user's ATA and mark claimed."
+      ],
+      "name": "mint_if_locked"
+    },
+    {
+      "accounts": [
+        {
+          "name": "admin",
+          "relations": [
+            "config"
+          ],
+          "signer": true,
+          "writable": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "docs": [
+            "PDA lock record: one per (user, mint)"
+          ],
+          "name": "lock",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  111,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "account": "Config",
+                "kind": "account",
+                "path": "config.mint"
+              }
+            ]
+          },
+          "writable": true
+        },
+        {
+          "name": "user"
+        },
+        {
+          "address": "11111111111111111111111111111111",
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ],
+      "discriminator": [
+        167,
+        212,
+        176,
+        82,
+        249,
+        191,
+        189,
+        189
+      ],
+      "docs": [
+        "Admin records that a user has locked something worth `amount` (base units)."
+      ],
+      "name": "record_lock"
+    }
+  ],
+  "metadata": {
+    "name": "conditional_mint",
+    "spec": "0.1.0",
+    "version": "0.1.0"
+  },
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump_auth",
+            "type": "u8"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Lock",
+      "type": {
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    }
+  ]
+}
